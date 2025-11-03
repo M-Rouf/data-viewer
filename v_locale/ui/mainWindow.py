@@ -5,7 +5,7 @@ from PySide6.QtWidgets import (
     QHBoxLayout, QVBoxLayout
 )
 from PySide6.QtCore import Qt, QTimer, QDateTime
-from PySide6.QtGui import QPixmap
+from PySide6.QtGui import QPixmap, QGuiApplication
 # Modules persos
 from ui.selectWindow import SelectFile
 # ----- Fin d'importation des modules -----
@@ -22,7 +22,10 @@ class MainWindow(QWidget):
         super().__init__()
         # Titre de la page
         self.setWindowTitle("MRLIW-DataViewer")
-        self.setStyleSheet("font-size: 14px; background-color: white;")
+        self.setStyleSheet("font-size: 14px; background-color: #1e114e;")
+        # Récupération de la taille de l'écran (zone utile)
+        screen = QGuiApplication.primaryScreen
+        self.resolution = screen.availableGeometry()
         # ----- Header de la page -----
         # Logo
         logo = QLabel()
@@ -122,3 +125,40 @@ class MainWindow(QWidget):
         width = round(self.width() * 0.8)
         self.header_separator.setFixedSize(width, 2)
         self.footer_separator.setFixedSize(width, 2)
+
+    def adapt_width(self, width: int) -> int:
+        """
+        Renvoi une largeur adaptée à celle passée en paramètre en fonction
+        de la largeur de l'écran
+        :param width: largeur à adapter en pixel
+        :return new_width: largeur adaptée en pixel
+        """
+        new_width = round(width * self.resolution.width() / 1440)
+        return new_width
+
+    def adapt_height(self, height: int) -> int:
+        """
+        Renvoi une hauteur adaptée à celle passée en paramètre en fonction
+        de la hauteur de l'écran
+        :param height: hauteur à adapter en pixel
+        :return new_height: hauteur adaptée en pixel
+        """
+        new_height = round(height * self.resolution.height() / 1024)
+        return new_height
+
+    def adapt_size(self, size: int) -> int:
+        """
+        Renvoi une taille adaptée à celle passée en paramètre en fonction
+        de la taille de l'écran
+        Cette taille est calculée en fonction du coeff minimum entre
+        la largeur et la hauteur de l'écran
+        :param size: Taille à adapter en pixel
+        :return new_size: taille adaptée en pixel
+        """
+        coeff_height = self.resolution.height() / 1024
+        coeff_width = self.resolution.width() / 1440
+        if coeff_height < coeff_width:
+            new_size = round(size * coeff_height)
+        else:
+            new_size = round(size * coeff_width)
+        return new_size
